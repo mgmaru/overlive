@@ -10,6 +10,7 @@
 
 | 文書 | 種別 | 版 | 作成日 | 状態 | ひとことで |
 |---|---|---|---|---|---|
+| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.2 | 2026-12-18 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
 | [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
 | [reference-browser-runtime.md](./reference-browser-runtime.md) | 参考 | — | 2026-12-18 | 参考（仕様ではない） | ブラウザとJavaScript・WebAssemblyの仕組み |
@@ -24,14 +25,18 @@ flowchart LR
     D["設計草案 v0.1<br/>overlive-design-draft.md"]
     P["操作プロトコル草案 v0.2<br/>overlive-protocol-draft.md"]
     R["参考<br/>reference-browser-runtime.md"]
+    DD["設計判断の整理 v0.2<br/>overlive-design-decisions.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
     R -.->|"背景知識"| P
+    DD -.->|"判断をまとめ、<br/>見直しを提案"| D
+    DD -.->|"判断をまとめる"| P
     ROOT -.->|"要約"| D
     ROOT -.->|"要約"| P
 ```
 
 - 新しい方針と古い方針が食い違うときは、**設計草案・操作プロトコル草案が優先**する
+- **想定ユーザー・差別化・設計判断の一覧は、設計判断の整理が最新**。設計草案 §3 は機能の候補一覧として残している
 - 構想草案は経緯として残している。コマンド言語（§7）とネットワーク化（§8）の考え方は今も有効
 
 ## 3. 目的別の読み方
@@ -41,7 +46,9 @@ flowchart LR
 | Overliveが何か | [リポジトリのREADME](../README.md) |
 | 方針の変更点（構想草案から何が変わったか） | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 既存製品（OBS・CasparCGなど）との違い | 設計草案 [§2](./overlive-design-draft.md#2-既存製品との位置関係) |
-| 差別化の候補 | 設計草案 [§3](./overlive-design-draft.md#3-差別化の候補) |
+| 誰のための製品か・差別化 | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定)〜[§3](./overlive-design-decisions.md#3-差別化提案)（機能の候補一覧は設計草案 [§3](./overlive-design-draft.md#3-差別化の候補)） |
+| 既存製品から踏襲するもの・変えるもの・足すもの | 設計判断の整理 [§4](./overlive-design-decisions.md#4-踏襲する変える足す層ごと) |
+| 想定ユーザーから来る設計の見直し | 設計判断の整理 [§5](./overlive-design-decisions.md#5-想定ユーザーから来る設計の見直し提案) |
 | 全体の構成と、CasparCGから借りる設計 | 設計草案 [§4](./overlive-design-draft.md#4-全体アーキテクチャ案)、[§4.3](./overlive-design-draft.md#43-casparcgから借りる設計) |
 | 「3秒かけて移動」の仕組み | 設計草案 [§5](./overlive-design-draft.md#5-1フレームの流れ)、[§5.2](./overlive-design-draft.md#52-tween3秒かけて移動の中身) |
 | コマンドの書き方 | 設計草案 [§6](./overlive-design-draft.md#6-コマンドの形案)、構想草案 [§7](./overlive-draft.md#7-演出の自由度をコマンドで表すコマンド言語の構想) |
@@ -56,8 +63,12 @@ flowchart LR
 
 ## 4. 決定事項の早見表
 
+全判断の一覧（DD-01〜DD-21）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
+
 | 項目 | 内容 | 状態 | 出典 |
 |---|---|---|---|
+| 想定ユーザー | 無人の24時間配信を運営する個人配信者 | **決定** | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定) |
+| 差別化の軸 | 自由に組み立てた演出を、24時間、いつでも・どこからでも出せる。ランダムは条件の1つ | **決定** | 設計判断の整理 [§3](./overlive-design-decisions.md#3-差別化提案) |
 | OBS | 使わず、描画エンジンを一から実装する | 方針 | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 描画エンジンの構造 | CasparCGにならう（入力・合成・出力の分離、時計は出力側、tweenはデータ）。コードは流用しない | 方針 | 設計草案 [§4.3](./overlive-design-draft.md#43-casparcgから借りる設計) |
 | 演出の送り方 | 毎フレームの位置ではなく「意図」を1回送り、補間はエンジンが行う | 方針 | 設計草案 [§5](./overlive-design-draft.md#5-1フレームの流れ) |
@@ -107,7 +118,27 @@ flowchart LR
 - [付録A: 調査メモ（2026-12-18）](./overlive-design-draft.md#付録a-調査メモ2026-12-18)
 - [付録B: 用語](./overlive-design-draft.md#付録b-用語)
 
-### 5.2 [操作プロトコル草案 v0.2（overlive-protocol-draft.md）](./overlive-protocol-draft.md)
+### 5.2 [設計判断の整理 v0.2（overlive-design-decisions.md）](./overlive-design-decisions.md)
+
+- [0. この文書の位置づけ](./overlive-design-decisions.md#0-この文書の位置づけ)
+- [1. 想定ユーザー（決定）](./overlive-design-decisions.md#1-想定ユーザー決定)
+- [2. 個人配信者が今使っている手段](./overlive-design-decisions.md#2-個人配信者が今使っている手段)
+- [3. 差別化（提案）](./overlive-design-decisions.md#3-差別化提案)
+  - [3.1 ひとことで](./overlive-design-decisions.md#31-ひとことで)
+  - [3.2 演出を4つの要素の組み合わせで作る](./overlive-design-decisions.md#32-演出を4つの要素の組み合わせで作る)
+  - [3.3 比較表](./overlive-design-decisions.md#33-比較表)
+  - [3.4 価値・機能・技術を分ける](./overlive-design-decisions.md#34-価値機能技術を分ける)
+  - [3.5 差別化にならないもの（他にもある）](./overlive-design-decisions.md#35-差別化にならないもの他にもある)
+  - [3.6 確かめるべき仮説](./overlive-design-decisions.md#36-確かめるべき仮説)
+- [4. 踏襲する・変える・足す（層ごと）](./overlive-design-decisions.md#4-踏襲する変える足す層ごと)
+  - [4.1 一覧](./overlive-design-decisions.md#41-一覧)
+  - [4.2 「足す」の列を並べると](./overlive-design-decisions.md#42-足すの列を並べると)
+- [5. 想定ユーザーから来る設計の見直し（提案）](./overlive-design-decisions.md#5-想定ユーザーから来る設計の見直し提案)
+- [6. 設計判断の一覧](./overlive-design-decisions.md#6-設計判断の一覧)
+- [7. 未決事項](./overlive-design-decisions.md#7-未決事項)
+- [付録: 参照（2026-12-18 確認）](./overlive-design-decisions.md#付録-参照2026-12-18-確認)
+
+### 5.3 [操作プロトコル草案 v0.2（overlive-protocol-draft.md）](./overlive-protocol-draft.md)
 
 - [0. 決定事項と前提](./overlive-protocol-draft.md#0-決定事項と前提)
 - [1. 入口の全体像](./overlive-protocol-draft.md#1-入口の全体像)
@@ -140,7 +171,7 @@ flowchart LR
 - [10. 未決事項](./overlive-protocol-draft.md#10-未決事項)
 - [付録: 参照](./overlive-protocol-draft.md#付録-参照)
 
-### 5.3 [参考: ブラウザとJavaScript・WebAssemblyの仕組み（reference-browser-runtime.md）](./reference-browser-runtime.md)
+### 5.4 [参考: ブラウザとJavaScript・WebAssemblyの仕組み（reference-browser-runtime.md）](./reference-browser-runtime.md)
 
 - [1. ブラウザで使えるプロトコル](./reference-browser-runtime.md#1-ブラウザで使えるプロトコル)
   - [1.1 一覧](./reference-browser-runtime.md#11-一覧)
@@ -166,7 +197,7 @@ flowchart LR
 - [付録A: 用語](./reference-browser-runtime.md#付録a-用語)
 - [付録B: 一次情報の入口](./reference-browser-runtime.md#付録b-一次情報の入口)
 
-### 5.4 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
+### 5.5 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
 
 - [1. 概要](./overlive-draft.md#1-概要)
   - [1.1 やりたいこと](./overlive-draft.md#11-やりたいこと)
