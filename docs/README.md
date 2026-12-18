@@ -14,6 +14,7 @@
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
 | [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
 | [reference-browser-runtime.md](./reference-browser-runtime.md) | 参考 | — | 2026-12-18 | 参考（仕様ではない） | ブラウザとJavaScript・WebAssemblyの仕組み |
+| [reference-video-encoding.md](./reference-video-encoding.md) | 参考（勉強用） | — | 2026-12-19 | 参考（仕様ではない） | 動画のエンコードの仕組み（圧縮、3つの工夫、書き換えにくい理由） |
 | [overlive-draft.md](./overlive-draft.md) | 構想草案 | v0.3 | 2026-11-01 | 一部置き換え済み。OBS前提の部分は設計草案が優先 | 初期の構想、コマンド言語、ネットワーク化と広告 |
 
 ## 2. 文書の関係
@@ -25,10 +26,12 @@ flowchart LR
     D["設計草案 v0.1<br/>overlive-design-draft.md"]
     P["操作プロトコル草案 v0.2<br/>overlive-protocol-draft.md"]
     R["参考<br/>reference-browser-runtime.md"]
+    V["参考（勉強用）<br/>reference-video-encoding.md"]
     DD["設計判断の整理 v0.2<br/>overlive-design-decisions.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
     R -.->|"背景知識"| P
+    V -.->|"背景知識"| D
     DD -.->|"判断をまとめ、<br/>見直しを提案"| D
     DD -.->|"判断をまとめる"| P
     ROOT -.->|"要約"| D
@@ -59,6 +62,7 @@ flowchart LR
 | 安全 | 操作プロトコル草案 [§8](./overlive-protocol-draft.md#8-安全)、参考 [§5](./reference-browser-runtime.md#5-安全性-逐次実行だから安全ではない) |
 | 最初に作るもの（MVP） | 設計草案 [§10](./overlive-design-draft.md#10-mvp最初に作るもの)、操作プロトコル草案 [§9](./overlive-protocol-draft.md#9-mvpの範囲) |
 | 将来の構想（配信者ネットワーク、広告） | 設計草案 [§9](./overlive-design-draft.md#9-複数の配信への配布候補6将来)、構想草案 [§8](./overlive-draft.md#8-ネットワーク化と広告への応用) |
+| 動画のエンコードの基礎（圧縮の仕組み、キーフレーム、重ねるのにデコードが要る理由） | 参考（エンコード） [§1](./reference-video-encoding.md#1-エンコードとは何か)〜[§5](./reference-video-encoding.md#5-小さくする工夫が書き換えにくさの原因になる) |
 | ブラウザ・JavaScript・WebAssemblyの基礎 | 参考 [§1](./reference-browser-runtime.md#1-ブラウザで使えるプロトコル)〜[§5](./reference-browser-runtime.md#5-安全性-逐次実行だから安全ではない) |
 
 ## 4. 決定事項の早見表
@@ -197,7 +201,27 @@ flowchart LR
 - [付録A: 用語](./reference-browser-runtime.md#付録a-用語)
 - [付録B: 一次情報の入口](./reference-browser-runtime.md#付録b-一次情報の入口)
 
-### 5.5 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
+### 5.5 [参考: 動画のエンコードの仕組み（reference-video-encoding.md）](./reference-video-encoding.md)
+
+- [1. エンコードとは何か](./reference-video-encoding.md#1-エンコードとは何か)
+  - [1.1 結論](./reference-video-encoding.md#11-結論)
+  - [1.2 「コンピュータが理解できるようにするもの」という印象の出どころ](./reference-video-encoding.md#12-コンピュータが理解できるようにするものという印象の出どころ)
+  - [1.3 対になる言葉](./reference-video-encoding.md#13-対になる言葉)
+- [2. 生データとエンコード済みのデータ](./reference-video-encoding.md#2-生データとエンコード済みのデータ)
+- [3. なぜ圧縮が必要か](./reference-video-encoding.md#3-なぜ圧縮が必要か)
+- [4. どうやって小さくしているか](./reference-video-encoding.md#4-どうやって小さくしているか)
+  - [4.1 工夫1: 前後のフレームは似ている](./reference-video-encoding.md#41-工夫1-前後のフレームは似ている)
+  - [4.2 工夫2: 細かい模様は目立たない](./reference-video-encoding.md#42-工夫2-細かい模様は目立たない)
+  - [4.3 工夫3: よく出る内容は短く書く](./reference-video-encoding.md#43-工夫3-よく出る内容は短く書く)
+  - [4.4 3つの工夫のまとめ](./reference-video-encoding.md#44-3つの工夫のまとめ)
+- [5. 小さくする工夫が、書き換えにくさの原因になる](./reference-video-encoding.md#5-小さくする工夫が書き換えにくさの原因になる)
+- [6. 知っておくとよい性質](./reference-video-encoding.md#6-知っておくとよい性質)
+- [7. Overliveとのつながり](./reference-video-encoding.md#7-overliveとのつながり)
+- [8. 確認問題](./reference-video-encoding.md#8-確認問題)
+- [付録A: 用語](./reference-video-encoding.md#付録a-用語)
+- [付録B: 一次情報の入口](./reference-video-encoding.md#付録b-一次情報の入口)
+
+### 5.6 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
 
 - [1. 概要](./overlive-draft.md#1-概要)
   - [1.1 やりたいこと](./overlive-draft.md#11-やりたいこと)
