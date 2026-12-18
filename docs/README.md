@@ -10,7 +10,7 @@
 
 | 文書 | 種別 | 版 | 作成日 | 状態 | ひとことで |
 |---|---|---|---|---|---|
-| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.2 | 2026-12-18 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
+| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.3 | 2026-12-19 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
 | [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
 | [adr/](./adr/README.md) | ADR（決定の記録） | — | — | 決定1つにつき1ファイル | 決めたことと、そのとき検討した他の案 |
@@ -30,7 +30,7 @@ flowchart LR
     R["参考<br/>reference-browser-runtime.md"]
     V["参考（勉強用）<br/>reference-video-encoding.md"]
     A1["ADR-0001<br/>配信コントローラー"]
-    DD["設計判断の整理 v0.2<br/>overlive-design-decisions.md"]
+    DD["設計判断の整理 v0.3<br/>overlive-design-decisions.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
     R -.->|"背景知識"| P
@@ -67,12 +67,13 @@ flowchart LR
 | 最初に作るもの（MVP） | 設計草案 [§10](./overlive-design-draft.md#10-mvp最初に作るもの)、操作プロトコル草案 [§9](./overlive-protocol-draft.md#9-mvpの範囲) |
 | 将来の構想（配信者ネットワーク、広告） | 設計草案 [§9](./overlive-design-draft.md#9-複数の配信への配布候補6将来)、構想草案 [§8](./overlive-draft.md#8-ネットワーク化と広告への応用) |
 | 映像をどう処理して送るか（素通しとエンコードの切り替え、他の選択肢） | ADR-0001 [§2](./adr/0001-segment-passthrough-controller.md#2-決定)、[§3](./adr/0001-segment-passthrough-controller.md#3-仕様)、[§5](./adr/0001-segment-passthrough-controller.md#5-検討した代替案) |
+| サーバーのCPUの費用との関係（バースト型のサーバー、CPUクレジット） | ADR-0001 [§4.3](./adr/0001-segment-passthrough-controller.md#43-サーバーのcpuの費用との関係見込み検証予定)（見込み。検証予定） |
 | 動画のエンコードの基礎（圧縮の仕組み、キーフレーム、重ねるのにデコードが要る理由） | 参考（エンコード） [§1](./reference-video-encoding.md#1-エンコードとは何か)〜[§5](./reference-video-encoding.md#5-小さくする工夫が書き換えにくさの原因になる) |
 | ブラウザ・JavaScript・WebAssemblyの基礎 | 参考 [§1](./reference-browser-runtime.md#1-ブラウザで使えるプロトコル)〜[§5](./reference-browser-runtime.md#5-安全性-逐次実行だから安全ではない) |
 
 ## 4. 決定事項の早見表
 
-全判断の一覧（DD-01〜DD-21）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
+全判断の一覧（DD-01〜DD-22）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
 
 | 項目 | 内容 | 状態 | 出典 |
 |---|---|---|---|
@@ -120,6 +121,7 @@ flowchart LR
 - [8. GPUなしの軽い無人運用（候補4）](./overlive-design-draft.md#8-gpuなしの軽い無人運用候補4)
   - [8.1 配置](./overlive-design-draft.md#81-配置)
   - [8.2 運用の部品](./overlive-design-draft.md#82-運用の部品)
+  - [8.3 CPUの費用との関係（見込み。検証予定）](./overlive-design-draft.md#83-cpuの費用との関係見込み検証予定)
 - [9. 複数の配信への配布（候補6・将来）](./overlive-design-draft.md#9-複数の配信への配布候補6将来)
 - [10. MVP（最初に作るもの）](./overlive-design-draft.md#10-mvp最初に作るもの)
   - [10.1 範囲](./overlive-design-draft.md#101-範囲)
@@ -128,7 +130,7 @@ flowchart LR
 - [付録A: 調査メモ（2026-12-18）](./overlive-design-draft.md#付録a-調査メモ2026-12-18)
 - [付録B: 用語](./overlive-design-draft.md#付録b-用語)
 
-### 5.2 [設計判断の整理 v0.2（overlive-design-decisions.md）](./overlive-design-decisions.md)
+### 5.2 [設計判断の整理 v0.3（overlive-design-decisions.md）](./overlive-design-decisions.md)
 
 - [0. この文書の位置づけ](./overlive-design-decisions.md#0-この文書の位置づけ)
 - [1. 想定ユーザー（決定）](./overlive-design-decisions.md#1-想定ユーザー決定)
@@ -140,6 +142,7 @@ flowchart LR
   - [3.4 価値・機能・技術を分ける](./overlive-design-decisions.md#34-価値機能技術を分ける)
   - [3.5 差別化にならないもの（他にもある）](./overlive-design-decisions.md#35-差別化にならないもの他にもある)
   - [3.6 確かめるべき仮説](./overlive-design-decisions.md#36-確かめるべき仮説)
+  - [3.7 見込みのメリット: CPUの費用（検証予定）](./overlive-design-decisions.md#37-見込みのメリット-cpuの費用検証予定)
 - [4. 踏襲する・変える・足す（層ごと）](./overlive-design-decisions.md#4-踏襲する変える足す層ごと)
   - [4.1 一覧](./overlive-design-decisions.md#41-一覧)
   - [4.2 「足す」の列を並べると](./overlive-design-decisions.md#42-足すの列を並べると)
@@ -250,6 +253,7 @@ ADR の一覧は [adr/README.md](./adr/README.md)。
 - [4. この決定で起きること](./adr/0001-segment-passthrough-controller.md#4-この決定で起きること)
   - [4.1 良いこと（見込み。速さは検証予定）](./adr/0001-segment-passthrough-controller.md#41-良いこと見込み速さは検証予定)
   - [4.2 悪いこと・注意点](./adr/0001-segment-passthrough-controller.md#42-悪いこと注意点)
+  - [4.3 サーバーのCPUの費用との関係（見込み。検証予定）](./adr/0001-segment-passthrough-controller.md#43-サーバーのcpuの費用との関係見込み検証予定)
 - [5. 検討した代替案](./adr/0001-segment-passthrough-controller.md#5-検討した代替案)
   - [5.1 一覧](./adr/0001-segment-passthrough-controller.md#51-一覧)
   - [5.2 A. 常にその場エンコード](./adr/0001-segment-passthrough-controller.md#52-a-常にその場エンコード)

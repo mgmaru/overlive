@@ -207,6 +207,7 @@ stateDiagram-v2
 | 考え方に実績がある | 動画編集ソフトのスマートレンダリングと同じ |
 | 背景の画質が落ちない | 素通しの区間は、事前にエンコードしたものがそのまま届く |
 | 後から足せる | §5 の代替案 B・C・D は、この切り替えを土台にして追加できる |
+| CPUの費用が下がる | 「普段は静かで、ときどき全力」という負荷になるので、バースト型のサーバー（AWS の T 系など）で追加料金がかかりにくく、小さいプランで足りる見込み（§4.3） |
 
 ### 4.2 悪いこと・注意点
 
@@ -220,6 +221,62 @@ stateDiagram-v2
 | 演出が長い配信では効果が薄い | キャラがずっと画面にいる配信では、ほぼ常にその場エンコードになる |
 | 継ぎ目が難所 | §3.7 の条件を満たしても、YouTube 側の受け取り方は試さないと分からない |
 | 作りが複雑になる | 常にエンコードする作りに比べて、切り替えの分だけ複雑 |
+
+
+### 4.3 サーバーのCPUの費用との関係（見込み。検証予定）
+
+> この節は ADR-0001 の検証（V1・V4・V6）が通るまでは見込み。検証で成り立たなかった場合は、この節と、他の文書からこの節を指している記述を削除する。
+
+本案は、**瞬間の負荷は変えず、合計の負荷を下げる**。この負荷の形は、CPU を他の利用者と分け合う形のサーバーと相性が良い。
+
+| サーバーの種類 | 相性が良い理由 |
+|---|---|
+| AWS の T 系（T3、T4g など）、Lightsail | 使用率が基準より低い間に CPU クレジットが貯まり、演出のときだけ使う |
+| 他のクラウドのバースト型 | 同じ考え方のクレジットの仕組みがある |
+| 安い共有CPUのVPS | CPU を使い続けると制限されることがある。平均が低ければ制限にかかりにくい |
+| 自宅サーバー | 電気代と発熱が減る |
+
+**AWS の CPU クレジットの仕組み（公式ドキュメントより）**
+
+| 項目 | 内容 |
+|---|---|
+| 貯まる量（1時間） | 基準の割合 × vCPU の数 × 60分 |
+| 使う量（1分） | vCPU の数 × CPU の使用率 |
+| t3.small の例 | 2 vCPU、基準 20%、1時間に 24 クレジット |
+| unlimited モード（T3・T4g の初期設定） | クレジットが尽きても全力で動き続け、超えた分に追加料金がかかる（Linux で 1 vCPU・1時間あたり $0.05） |
+| standard モード | クレジットが尽きると、CPU が基準まで絞られる |
+
+**試算（t3.small。数字は仮定）**
+
+仮定: その場エンコード中は 2 vCPU を 100% 使う（1分に 2 クレジット）。素通し中は 2 vCPU を 5% 使う（1時間に 6 クレジット）。**実際の使用率は検証予定**。
+
+| 動かし方 | 1時間に使うクレジット | 貯まる 24 クレジットとの差 | unlimited モードでの追加料金 |
+|---|---|---|---|
+| A 案（常にその場エンコード） | 120 | 96 の不足 | 月に約 $58 |
+| 本案。演出が1時間に4分 | 約 14 | 約 10 の余り | $0 |
+| 本案。演出が1時間に約9分 | 約 23 | ほぼ釣り合う | $0（ここが上限） |
+
+- この仮定では、演出の時間が全体の約15%以下なら、追加料金なしで動き続ける
+- 演出の時間が長い配信（キャラがずっと画面にいるなど）では、この利点は出ない
+- standard モードでクレジットが尽きると、その場エンコードが間に合わず、フレームが落ちる
+
+**クレジットの残高を安全弁に使う（案）**
+
+クレジットの残高は CloudWatch の指標（CPUCreditBalance。5分ごとに更新）で読める。配信コントローラーがこれを見て、残高が減ってきたらエンコードの設定を軽くする、自動の演出の頻度を下げる、通知する、といった調整ができる。
+
+**注意: これは CPU の費用だけの話**
+
+映像は24時間送り続けるので、データ転送の量は本案でも変わらない。EC2 では、こちらの費用のほうが大きい。
+
+| 配信のビットレート | 1か月のデータ量 | EC2（東京リージョン）での転送料金の目安 |
+|---|---|---|
+| 3 Mbps | 約 970 GB | 約 $100 |
+| 4 Mbps | 約 1,300 GB | 約 $136 |
+| 8 Mbps | 約 2,590 GB | 約 $284 |
+
+- 計算の前提: 毎月 100 GB まで無料、その先の 10 TB までが 1 GB あたり $0.114（2026-12-19 に確認。最新の料金は公式のページで確認すること）
+- AWS で動かすなら、データ転送の枠がプランに含まれる Lightsail のほうが EC2 より向いている見込み。月 $10 前後という費用の目標には、転送量が定額の VPS が一番近い
+- どのサーバーを目標にするかは未決（§8）
 
 ---
 
@@ -307,6 +364,7 @@ stateDiagram-v2
 | V3 | 継ぎ目が成立するか | V2 の途中に、その場エンコードした区間を挟む | 継ぎ目での映像と音声の乱れ、YouTube 側の警告、ビットレートの乱れ |
 | V4 | 平均の負荷がどれだけ下がるか | 同じ台本（例: 1時間に数回の演出）を、A 案と本案で流して比べる | CPU の使用率の平均と最大、落ちたフレーム数 |
 | V5 | 押してから映るまでの遅れ | 手動の演出を出し、視聴側で映るまでの時間を測る | サーバー内の遅れ、視聴側までの遅れ |
+| V6 | バースト型のサーバーで、CPU の費用が下がるか（§4.3） | AWS の T 系のインスタンスで、V4 と同じ台本を A 案と本案で流す | CPU クレジットの残高の推移、追加料金、その場エンコード中と素通し中の実際の CPU の使用率 |
 
 | 結果 | その後 |
 |---|---|
@@ -324,6 +382,8 @@ stateDiagram-v2
 - [ ] 既定の表示時間の長さ（§3.10）
 - [ ] 目標のサーバーの価格帯と、解像度・fps（[設計判断の整理 §5 の R5](../overlive-design-decisions.md#5-想定ユーザーから来る設計の見直し提案)）
 - [ ] 検証に使うサーバーと、YouTube のテスト用の配信の用意
+- [ ] 目標にするサーバーの種類（EC2 の T 系、Lightsail、転送量が定額の VPS）。CPU の費用とデータ転送の費用の両方で比べる（§4.3）
+- [ ] クレジットの残高を見て負荷を調整する安全弁を入れるか（§4.3）
 
 ---
 
@@ -332,4 +392,5 @@ stateDiagram-v2
 - YouTube の配信設定: [Choose live encoder settings, bitrates, and resolutions](https://support.google.com/youtube/answer/2853702)（コーデック、CBR、キーフレームの間隔）
 - スマートレンダリング（動画編集ソフト）: [VEGAS Pro: Smart Rendering](https://cdn.borisfx.com/borisfx/Documentation/vegas/2026/en/content/topics/10-export/smart_rendering.htm)、[TMPGEnc MPEG Smart Renderer 6](https://tmpgenc.pegasys-inc.com/en/product/tmsr6.html)
 - 区画の差し替え（D 案）: [米国特許 9826197（背景のスライスを切り直して置き換える方式）](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9826197)、[x264-devel: Boundary constraints（境界の制約の議論）](https://mailman.videolan.org/pipermail/x264-devel/2007-November/003823.html)、[Fraunhofer HHI: MPEG-OMAF（HEVC のタイル単位の配信）](https://www.hhi.fraunhofer.de/en/departments/vca/technologies-and-solutions/mpeg-omaf.html)
+- CPU クレジットとデータ転送（§4.3）: [AWS: Key concepts for burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html)、[AWS: Unlimited mode for burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode.html)、[AWS: Monitor CPU credits for burstable instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-monitoring-cpu-credits.html)、[Amazon EC2 T3 Instances](https://aws.amazon.com/ec2/instance-types/t3/)、[Amazon EC2 On-Demand Pricing（データ転送）](https://aws.amazon.com/ec2/pricing/on-demand/)、[クラスメソッド: Amazon EC2 におけるデータ転送料金まとめ](https://dev.classmethod.jp/articles/ec2-datatransfer-cost/)、[Amazon Lightsail FAQs](https://aws.amazon.com/lightsail/faq/)
 - 追跡して作り直す（E 案）: [Logo Insertion Transcoding for H.264/AVC Compressed Video（ICIP 2009）](https://people.ece.ubc.ca/dixu/publications/dixu_icip2009.pdf)、[Low-Consumption Partial Transcoding by HEVC（2023）](https://arxiv.org/pdf/2312.12174)
