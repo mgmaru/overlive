@@ -183,6 +183,8 @@ flowchart TB
 
 ## ドキュメント
 
+目的別の読み方、決定事項の早見表、各文書の目次は [docs/README.md](docs/README.md) にまとめている。
+
 | 文書 | 内容 |
 |---|---|
 | [docs/overlive-design-draft.md](docs/overlive-design-draft.md) | 設計草案 v0.1。一から実装する構成、差別化の候補、アーキテクチャ、1フレームの流れ、コマンドの形、MVP |
