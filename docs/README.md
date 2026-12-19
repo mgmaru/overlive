@@ -58,6 +58,7 @@ flowchart LR
 |---|---|
 | Overliveが何か | [リポジトリのREADME](../README.md) |
 | 次にやること・まだ決めていないこと | 検討事項 [§2](./overlive-open-items.md#2-次にやること順番)、[§1](./overlive-open-items.md#1-全体の状況) |
+| リアルタイムの入力とアバター（段階的に進める計画、動きの計画） | 検討事項 [§10](./overlive-open-items.md#10-リアルタイムの入力とアバター段階的に進める) |
 | 方針の変更点（構想草案から何が変わったか） | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 既存製品（OBS・CasparCGなど）との違い | 設計草案 [§2](./overlive-design-draft.md#2-既存製品との位置関係) |
 | 誰のための製品か・差別化 | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定)〜[§3](./overlive-design-decisions.md#3-差別化提案)（機能の候補一覧は設計草案 [§3](./overlive-design-draft.md#3-差別化の候補)） |
@@ -297,7 +298,14 @@ ADR の一覧は [adr/README.md](./adr/README.md)。
   - [8.1 見直しの提案（採否が未定）](./overlive-open-items.md#81-見直しの提案採否が未定)
   - [8.2 その他](./overlive-open-items.md#82-その他)
 - [9. 文書の整理](./overlive-open-items.md#9-文書の整理)
-- [10. 将来](./overlive-open-items.md#10-将来)
+- [10. リアルタイムの入力とアバター（段階的に進める）](./overlive-open-items.md#10-リアルタイムの入力とアバター段階的に進める)
+  - [10.1 リアルタイムの3つの段階](./overlive-open-items.md#101-リアルタイムの3つの段階)
+  - [10.2 フェーズ](./overlive-open-items.md#102-フェーズ)
+  - [10.3 動きの計画（RT-2・RT-3）](./overlive-open-items.md#103-動きの計画rt-2rt-3)
+  - [10.4 映像の送り方（ADR-0001）との関係](./overlive-open-items.md#104-映像の送り方adr-0001との関係)
+  - [10.5 検討項目](./overlive-open-items.md#105-検討項目)
+- [11. 将来](./overlive-open-items.md#11-将来)
+- [付録: 参照（2026-12-19 確認）](./overlive-open-items.md#付録-参照2026-12-19-確認)
 - [更新の記録](./overlive-open-items.md#更新の記録)
 
 ### 5.8 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
