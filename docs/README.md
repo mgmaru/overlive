@@ -10,6 +10,7 @@
 
 | 文書 | 種別 | 版 | 作成日 | 状態 | ひとことで |
 |---|---|---|---|---|---|
+| [overlive-open-items.md](./overlive-open-items.md) | 検討事項の一覧 | — | 2026-12-19 | 随時更新 | これから決めること・確かめること・直すことの控え。次にやることの順番 |
 | [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.3 | 2026-12-19 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
 | [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
@@ -31,6 +32,7 @@ flowchart LR
     V["参考（勉強用）<br/>reference-video-encoding.md"]
     A1["ADR-0001<br/>配信コントローラー"]
     DD["設計判断の整理 v0.3<br/>overlive-design-decisions.md"]
+    OI["検討事項<br/>overlive-open-items.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
     R -.->|"背景知識"| P
@@ -40,6 +42,10 @@ flowchart LR
     DD -.->|"判断をまとめる"| P
     ROOT -.->|"要約"| D
     ROOT -.->|"要約"| P
+    OI -.->|"未決事項を見渡す"| D
+    OI -.-> P
+    OI -.-> A1
+    OI -.-> DD
 ```
 
 - 新しい方針と古い方針が食い違うときは、**設計草案・操作プロトコル草案が優先**する
@@ -51,6 +57,7 @@ flowchart LR
 | 知りたいこと | 読む文書・節 |
 |---|---|
 | Overliveが何か | [リポジトリのREADME](../README.md) |
+| 次にやること・まだ決めていないこと | 検討事項 [§2](./overlive-open-items.md#2-次にやること順番)、[§1](./overlive-open-items.md#1-全体の状況) |
 | 方針の変更点（構想草案から何が変わったか） | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 既存製品（OBS・CasparCGなど）との違い | 設計草案 [§2](./overlive-design-draft.md#2-既存製品との位置関係) |
 | 誰のための製品か・差別化 | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定)〜[§3](./overlive-design-decisions.md#3-差別化提案)（機能の候補一覧は設計草案 [§3](./overlive-design-draft.md#3-差別化の候補)） |
@@ -267,7 +274,33 @@ ADR の一覧は [adr/README.md](./adr/README.md)。
 - [8. 未決事項](./adr/0001-segment-passthrough-controller.md#8-未決事項)
 - [付録: 参照](./adr/0001-segment-passthrough-controller.md#付録-参照)
 
-### 5.7 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
+### 5.7 [検討事項（overlive-open-items.md）](./overlive-open-items.md)
+
+- [0. この文書の位置づけ](./overlive-open-items.md#0-この文書の位置づけ)
+- [1. 全体の状況](./overlive-open-items.md#1-全体の状況)
+- [2. 次にやること（順番）](./overlive-open-items.md#2-次にやること順番)
+- [3. 演出のモデル（次に決める）](./overlive-open-items.md#3-演出のモデル次に決める)
+  - [3.1 画面の状態](./overlive-open-items.md#31-画面の状態)
+  - [3.2 演出の書き方](./overlive-open-items.md#32-演出の書き方)
+  - [3.3 時間の扱い](./overlive-open-items.md#33-時間の扱い)
+  - [3.4 条件の判断](./overlive-open-items.md#34-条件の判断)
+  - [3.5 他のコアとの境目](./overlive-open-items.md#35-他のコアとの境目)
+- [4. 映像の送り方（ADR-0001）](./overlive-open-items.md#4-映像の送り方adr-0001)
+  - [4.1 検証](./overlive-open-items.md#41-検証)
+  - [4.2 未決事項](./overlive-open-items.md#42-未決事項)
+  - [4.3 確認待ち](./overlive-open-items.md#43-確認待ち)
+  - [4.4 後から足す候補](./overlive-open-items.md#44-後から足す候補)
+- [5. 止まらない仕組み（未着手）](./overlive-open-items.md#5-止まらない仕組み未着手)
+- [6. 操作の入口（プロトコル）](./overlive-open-items.md#6-操作の入口プロトコル)
+- [7. 実装の進め方](./overlive-open-items.md#7-実装の進め方)
+- [8. 想定ユーザーと製品](./overlive-open-items.md#8-想定ユーザーと製品)
+  - [8.1 見直しの提案（採否が未定）](./overlive-open-items.md#81-見直しの提案採否が未定)
+  - [8.2 その他](./overlive-open-items.md#82-その他)
+- [9. 文書の整理](./overlive-open-items.md#9-文書の整理)
+- [10. 将来](./overlive-open-items.md#10-将来)
+- [更新の記録](./overlive-open-items.md#更新の記録)
+
+### 5.8 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
 
 - [1. 概要](./overlive-draft.md#1-概要)
   - [1.1 やりたいこと](./overlive-draft.md#11-やりたいこと)
@@ -315,5 +348,6 @@ ADR の一覧は [adr/README.md](./adr/README.md)。
 - 文書を追加したら、§1の一覧と§5の目次に追記する
 - 版を上げたら、§1の「版」と§2の図を更新する
 - 決定事項が増えたら、§4の早見表に追記する
+- 検討事項が出たり、決まったりしたら、[`overlive-open-items.md`](./overlive-open-items.md) を更新する
 - 設計上の決定は ADR として [`adr/`](./adr/README.md) に1ファイルずつ追加し、`adr/README.md` の一覧とこの目次に追記する
 - 見出しを変えたら、この目次のリンクも直す（節へのリンクは見出しの文字から作られるため、見出しが変わると切れる）
