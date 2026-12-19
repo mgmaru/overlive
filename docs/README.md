@@ -10,9 +10,12 @@
 
 | 文書 | 種別 | 版 | 作成日 | 状態 | ひとことで |
 |---|---|---|---|---|---|
-| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.2 | 2026-12-18 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
+| [overlive-open-items.md](./overlive-open-items.md) | 検討事項の一覧 | — | 2026-12-19 | 随時更新 | これから決めること・確かめること・直すことの控え。次にやることの順番 |
+| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.3 | 2026-12-19 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
 | [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
+| [adr/](./adr/README.md) | ADR（決定の記録） | — | — | 決定1つにつき1ファイル | 決めたことと、そのとき検討した他の案 |
+| [adr/0001-segment-passthrough-controller.md](./adr/0001-segment-passthrough-controller.md) | ADR-0001 | — | 2026-12-19 | 採用（検証前）。速さは検証予定 | 区間ごとに「素通し」と「エンコード」を切り替える配信コントローラー |
 | [reference-browser-runtime.md](./reference-browser-runtime.md) | 参考 | — | 2026-12-18 | 参考（仕様ではない） | ブラウザとJavaScript・WebAssemblyの仕組み |
 | [reference-video-encoding.md](./reference-video-encoding.md) | 参考（勉強用） | — | 2026-12-19 | 参考（仕様ではない） | 動画のエンコードの仕組み（圧縮、3つの工夫、書き換えにくい理由） |
 | [overlive-draft.md](./overlive-draft.md) | 構想草案 | v0.3 | 2026-11-01 | 一部置き換え済み。OBS前提の部分は設計草案が優先 | 初期の構想、コマンド言語、ネットワーク化と広告 |
@@ -27,15 +30,22 @@ flowchart LR
     P["操作プロトコル草案 v0.2<br/>overlive-protocol-draft.md"]
     R["参考<br/>reference-browser-runtime.md"]
     V["参考（勉強用）<br/>reference-video-encoding.md"]
-    DD["設計判断の整理 v0.2<br/>overlive-design-decisions.md"]
+    A1["ADR-0001<br/>配信コントローラー"]
+    DD["設計判断の整理 v0.3<br/>overlive-design-decisions.md"]
+    OI["検討事項<br/>overlive-open-items.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
     R -.->|"背景知識"| P
-    V -.->|"背景知識"| D
+    V -.->|"背景知識"| A1
+    D -->|"処理の決定を記録"| A1
     DD -.->|"判断をまとめ、<br/>見直しを提案"| D
     DD -.->|"判断をまとめる"| P
     ROOT -.->|"要約"| D
     ROOT -.->|"要約"| P
+    OI -.->|"未決事項を見渡す"| D
+    OI -.-> P
+    OI -.-> A1
+    OI -.-> DD
 ```
 
 - 新しい方針と古い方針が食い違うときは、**設計草案・操作プロトコル草案が優先**する
@@ -47,6 +57,7 @@ flowchart LR
 | 知りたいこと | 読む文書・節 |
 |---|---|
 | Overliveが何か | [リポジトリのREADME](../README.md) |
+| 次にやること・まだ決めていないこと | 検討事項 [§2](./overlive-open-items.md#2-次にやること順番)、[§1](./overlive-open-items.md#1-全体の状況) |
 | 方針の変更点（構想草案から何が変わったか） | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 既存製品（OBS・CasparCGなど）との違い | 設計草案 [§2](./overlive-design-draft.md#2-既存製品との位置関係) |
 | 誰のための製品か・差別化 | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定)〜[§3](./overlive-design-decisions.md#3-差別化提案)（機能の候補一覧は設計草案 [§3](./overlive-design-draft.md#3-差別化の候補)） |
@@ -62,17 +73,20 @@ flowchart LR
 | 安全 | 操作プロトコル草案 [§8](./overlive-protocol-draft.md#8-安全)、参考 [§5](./reference-browser-runtime.md#5-安全性-逐次実行だから安全ではない) |
 | 最初に作るもの（MVP） | 設計草案 [§10](./overlive-design-draft.md#10-mvp最初に作るもの)、操作プロトコル草案 [§9](./overlive-protocol-draft.md#9-mvpの範囲) |
 | 将来の構想（配信者ネットワーク、広告） | 設計草案 [§9](./overlive-design-draft.md#9-複数の配信への配布候補6将来)、構想草案 [§8](./overlive-draft.md#8-ネットワーク化と広告への応用) |
+| 映像をどう処理して送るか（素通しとエンコードの切り替え、他の選択肢） | ADR-0001 [§2](./adr/0001-segment-passthrough-controller.md#2-決定)、[§3](./adr/0001-segment-passthrough-controller.md#3-仕様)、[§5](./adr/0001-segment-passthrough-controller.md#5-検討した代替案) |
+| サーバーのCPUの費用との関係（バースト型のサーバー、CPUクレジット） | ADR-0001 [§4.3](./adr/0001-segment-passthrough-controller.md#43-サーバーのcpuの費用との関係見込み検証予定)（見込み。検証予定） |
 | 動画のエンコードの基礎（圧縮の仕組み、キーフレーム、重ねるのにデコードが要る理由） | 参考（エンコード） [§1](./reference-video-encoding.md#1-エンコードとは何か)〜[§5](./reference-video-encoding.md#5-小さくする工夫が書き換えにくさの原因になる) |
 | ブラウザ・JavaScript・WebAssemblyの基礎 | 参考 [§1](./reference-browser-runtime.md#1-ブラウザで使えるプロトコル)〜[§5](./reference-browser-runtime.md#5-安全性-逐次実行だから安全ではない) |
 
 ## 4. 決定事項の早見表
 
-全判断の一覧（DD-01〜DD-21）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
+全判断の一覧（DD-01〜DD-22）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
 
 | 項目 | 内容 | 状態 | 出典 |
 |---|---|---|---|
 | 想定ユーザー | 無人の24時間配信を運営する個人配信者 | **決定** | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定) |
 | 差別化の軸 | 自由に組み立てた演出を、24時間、いつでも・どこからでも出せる。ランダムは条件の1つ | **決定** | 設計判断の整理 [§3](./overlive-design-decisions.md#3-差別化提案) |
+| 映像の送り方 | 背景を2秒ごとの区間に分けて事前にエンコードし、区切りごとに「素通し」と「エンコード」を切り替える | 採用（検証前）。速さは検証予定 | ADR-0001 [§2](./adr/0001-segment-passthrough-controller.md#2-決定) |
 | OBS | 使わず、描画エンジンを一から実装する | 方針 | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 描画エンジンの構造 | CasparCGにならう（入力・合成・出力の分離、時計は出力側、tweenはデータ）。コードは流用しない | 方針 | 設計草案 [§4.3](./overlive-design-draft.md#43-casparcgから借りる設計) |
 | 演出の送り方 | 毎フレームの位置ではなく「意図」を1回送り、補間はエンジンが行う | 方針 | 設計草案 [§5](./overlive-design-draft.md#5-1フレームの流れ) |
@@ -114,6 +128,7 @@ flowchart LR
 - [8. GPUなしの軽い無人運用（候補4）](./overlive-design-draft.md#8-gpuなしの軽い無人運用候補4)
   - [8.1 配置](./overlive-design-draft.md#81-配置)
   - [8.2 運用の部品](./overlive-design-draft.md#82-運用の部品)
+  - [8.3 CPUの費用との関係（見込み。検証予定）](./overlive-design-draft.md#83-cpuの費用との関係見込み検証予定)
 - [9. 複数の配信への配布（候補6・将来）](./overlive-design-draft.md#9-複数の配信への配布候補6将来)
 - [10. MVP（最初に作るもの）](./overlive-design-draft.md#10-mvp最初に作るもの)
   - [10.1 範囲](./overlive-design-draft.md#101-範囲)
@@ -122,7 +137,7 @@ flowchart LR
 - [付録A: 調査メモ（2026-12-18）](./overlive-design-draft.md#付録a-調査メモ2026-12-18)
 - [付録B: 用語](./overlive-design-draft.md#付録b-用語)
 
-### 5.2 [設計判断の整理 v0.2（overlive-design-decisions.md）](./overlive-design-decisions.md)
+### 5.2 [設計判断の整理 v0.3（overlive-design-decisions.md）](./overlive-design-decisions.md)
 
 - [0. この文書の位置づけ](./overlive-design-decisions.md#0-この文書の位置づけ)
 - [1. 想定ユーザー（決定）](./overlive-design-decisions.md#1-想定ユーザー決定)
@@ -134,6 +149,7 @@ flowchart LR
   - [3.4 価値・機能・技術を分ける](./overlive-design-decisions.md#34-価値機能技術を分ける)
   - [3.5 差別化にならないもの（他にもある）](./overlive-design-decisions.md#35-差別化にならないもの他にもある)
   - [3.6 確かめるべき仮説](./overlive-design-decisions.md#36-確かめるべき仮説)
+  - [3.7 見込みのメリット: CPUの費用（検証予定）](./overlive-design-decisions.md#37-見込みのメリット-cpuの費用検証予定)
 - [4. 踏襲する・変える・足す（層ごと）](./overlive-design-decisions.md#4-踏襲する変える足す層ごと)
   - [4.1 一覧](./overlive-design-decisions.md#41-一覧)
   - [4.2 「足す」の列を並べると](./overlive-design-decisions.md#42-足すの列を並べると)
@@ -221,7 +237,70 @@ flowchart LR
 - [付録A: 用語](./reference-video-encoding.md#付録a-用語)
 - [付録B: 一次情報の入口](./reference-video-encoding.md#付録b-一次情報の入口)
 
-### 5.6 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
+### 5.6 [ADR-0001: 配信コントローラー（adr/0001-segment-passthrough-controller.md）](./adr/0001-segment-passthrough-controller.md)
+
+ADR の一覧は [adr/README.md](./adr/README.md)。
+
+- [1. 背景](./adr/0001-segment-passthrough-controller.md#1-背景)
+  - [1.1 解きたい問題](./adr/0001-segment-passthrough-controller.md#11-解きたい問題)
+  - [1.2 前提になる事実](./adr/0001-segment-passthrough-controller.md#12-前提になる事実)
+  - [1.3 着眼点](./adr/0001-segment-passthrough-controller.md#13-着眼点)
+- [2. 決定](./adr/0001-segment-passthrough-controller.md#2-決定)
+- [3. 仕様](./adr/0001-segment-passthrough-controller.md#3-仕様)
+  - [3.1 事前の処理（素材を受け取ったとき）](./adr/0001-segment-passthrough-controller.md#31-事前の処理素材を受け取ったとき)
+  - [3.2 配信中の判断](./adr/0001-segment-passthrough-controller.md#32-配信中の判断)
+  - [3.3 命令の種類ごとの動き](./adr/0001-segment-passthrough-controller.md#33-命令の種類ごとの動き)
+  - [3.4 手動の「今すぐ」の扱い](./adr/0001-segment-passthrough-controller.md#34-手動の今すぐの扱い)
+  - [3.5 例](./adr/0001-segment-passthrough-controller.md#35-例)
+  - [3.6 音声](./adr/0001-segment-passthrough-controller.md#36-音声)
+  - [3.7 継ぎ目の条件](./adr/0001-segment-passthrough-controller.md#37-継ぎ目の条件)
+  - [3.8 設定値](./adr/0001-segment-passthrough-controller.md#38-設定値)
+  - [3.9 状態の見える化](./adr/0001-segment-passthrough-controller.md#39-状態の見える化)
+  - [3.10 送り忘れへの備え（案）](./adr/0001-segment-passthrough-controller.md#310-送り忘れへの備え案)
+- [4. この決定で起きること](./adr/0001-segment-passthrough-controller.md#4-この決定で起きること)
+  - [4.1 良いこと（見込み。速さは検証予定）](./adr/0001-segment-passthrough-controller.md#41-良いこと見込み速さは検証予定)
+  - [4.2 悪いこと・注意点](./adr/0001-segment-passthrough-controller.md#42-悪いこと注意点)
+  - [4.3 サーバーのCPUの費用との関係（見込み。検証予定）](./adr/0001-segment-passthrough-controller.md#43-サーバーのcpuの費用との関係見込み検証予定)
+- [5. 検討した代替案](./adr/0001-segment-passthrough-controller.md#5-検討した代替案)
+  - [5.1 一覧](./adr/0001-segment-passthrough-controller.md#51-一覧)
+  - [5.2 A. 常にその場エンコード](./adr/0001-segment-passthrough-controller.md#52-a-常にその場エンコード)
+  - [5.3 B. 入りの打ち切り](./adr/0001-segment-passthrough-controller.md#53-b-入りの打ち切り)
+  - [5.4 C. 先回りエンコード](./adr/0001-segment-passthrough-controller.md#54-c-先回りエンコード)
+  - [5.5 D. 区画の差し替え](./adr/0001-segment-passthrough-controller.md#55-d-区画の差し替え)
+  - [5.6 E. 追跡して作り直す](./adr/0001-segment-passthrough-controller.md#56-e-追跡して作り直す)
+  - [5.7 採用しなかった考え方](./adr/0001-segment-passthrough-controller.md#57-採用しなかった考え方)
+- [6. 段階](./adr/0001-segment-passthrough-controller.md#6-段階)
+- [7. 検証の計画](./adr/0001-segment-passthrough-controller.md#7-検証の計画)
+- [8. 未決事項](./adr/0001-segment-passthrough-controller.md#8-未決事項)
+- [付録: 参照](./adr/0001-segment-passthrough-controller.md#付録-参照)
+
+### 5.7 [検討事項（overlive-open-items.md）](./overlive-open-items.md)
+
+- [0. この文書の位置づけ](./overlive-open-items.md#0-この文書の位置づけ)
+- [1. 全体の状況](./overlive-open-items.md#1-全体の状況)
+- [2. 次にやること（順番）](./overlive-open-items.md#2-次にやること順番)
+- [3. 演出のモデル（次に決める）](./overlive-open-items.md#3-演出のモデル次に決める)
+  - [3.1 画面の状態](./overlive-open-items.md#31-画面の状態)
+  - [3.2 演出の書き方](./overlive-open-items.md#32-演出の書き方)
+  - [3.3 時間の扱い](./overlive-open-items.md#33-時間の扱い)
+  - [3.4 条件の判断](./overlive-open-items.md#34-条件の判断)
+  - [3.5 他のコアとの境目](./overlive-open-items.md#35-他のコアとの境目)
+- [4. 映像の送り方（ADR-0001）](./overlive-open-items.md#4-映像の送り方adr-0001)
+  - [4.1 検証](./overlive-open-items.md#41-検証)
+  - [4.2 未決事項](./overlive-open-items.md#42-未決事項)
+  - [4.3 確認待ち](./overlive-open-items.md#43-確認待ち)
+  - [4.4 後から足す候補](./overlive-open-items.md#44-後から足す候補)
+- [5. 止まらない仕組み（未着手）](./overlive-open-items.md#5-止まらない仕組み未着手)
+- [6. 操作の入口（プロトコル）](./overlive-open-items.md#6-操作の入口プロトコル)
+- [7. 実装の進め方](./overlive-open-items.md#7-実装の進め方)
+- [8. 想定ユーザーと製品](./overlive-open-items.md#8-想定ユーザーと製品)
+  - [8.1 見直しの提案（採否が未定）](./overlive-open-items.md#81-見直しの提案採否が未定)
+  - [8.2 その他](./overlive-open-items.md#82-その他)
+- [9. 文書の整理](./overlive-open-items.md#9-文書の整理)
+- [10. 将来](./overlive-open-items.md#10-将来)
+- [更新の記録](./overlive-open-items.md#更新の記録)
+
+### 5.8 [構想草案 v0.3（overlive-draft.md）](./overlive-draft.md)
 
 - [1. 概要](./overlive-draft.md#1-概要)
   - [1.1 やりたいこと](./overlive-draft.md#11-やりたいこと)
@@ -269,4 +348,6 @@ flowchart LR
 - 文書を追加したら、§1の一覧と§5の目次に追記する
 - 版を上げたら、§1の「版」と§2の図を更新する
 - 決定事項が増えたら、§4の早見表に追記する
+- 検討事項が出たり、決まったりしたら、[`overlive-open-items.md`](./overlive-open-items.md) を更新する
+- 設計上の決定は ADR として [`adr/`](./adr/README.md) に1ファイルずつ追加し、`adr/README.md` の一覧とこの目次に追記する
 - 見出しを変えたら、この目次のリンクも直す（節へのリンクは見出しの文字から作られるため、見出しが変わると切れる）
