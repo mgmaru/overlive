@@ -11,9 +11,9 @@
 | 文書 | 種別 | 版 | 作成日 | 状態 | ひとことで |
 |---|---|---|---|---|---|
 | [overlive-open-items.md](./overlive-open-items.md) | 検討事項の一覧 | — | 2026-12-19 | 随時更新 | これから決めること・確かめること・直すことの控え。次にやることの順番 |
-| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.3 | 2026-12-19 | 想定ユーザーと差別化の軸は決定。言い回しと見直しは提案 | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
+| [overlive-design-decisions.md](./overlive-design-decisions.md) | 設計判断の整理 | v0.4 | 2026-12-20 | 想定ユーザー、解決する課題、差別化の軸は決定。言い回しと見直しは提案（R7 は採用） | 想定ユーザー、差別化（自由に組み立てた演出を、いつでも・どこからでも）、演出の4要素、踏襲する・変える・足す、設計判断の一覧 |
 | [overlive-design-draft.md](./overlive-design-draft.md) | 設計草案 | v0.1 | 2026-12-18 | 検討中。**現行の方針** | 一から実装する構成と差別化の候補 |
-| [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.2 | 2026-12-18 | 入口をHTTPにすることは決定。他は案 | HTTPの入口と状態の扱い |
+| [overlive-protocol-draft.md](./overlive-protocol-draft.md) | 操作プロトコル草案 | v0.3 | 2026-12-20 | 入口をHTTPにすること、Webの操作画面をPhase 2の最初に入れることは決定。他は案 | HTTPの入口と状態の扱い |
 | [adr/](./adr/README.md) | ADR（決定の記録） | — | — | 決定1つにつき1ファイル | 決めたことと、そのとき検討した他の案 |
 | [adr/0001-segment-passthrough-controller.md](./adr/0001-segment-passthrough-controller.md) | ADR-0001 | — | 2026-12-19 | 採用（検証前）。速さは検証予定 | 区間ごとに「素通し」と「エンコード」を切り替える配信コントローラー |
 | [reference-browser-runtime.md](./reference-browser-runtime.md) | 参考 | — | 2026-12-18 | 参考（仕様ではない） | ブラウザとJavaScript・WebAssemblyの仕組み |
@@ -27,11 +27,11 @@ flowchart LR
     ROOT["README（リポジトリ直下）<br/>全体の要約"]
     C["構想草案 v0.3<br/>overlive-draft.md"]
     D["設計草案 v0.1<br/>overlive-design-draft.md"]
-    P["操作プロトコル草案 v0.2<br/>overlive-protocol-draft.md"]
+    P["操作プロトコル草案 v0.3<br/>overlive-protocol-draft.md"]
     R["参考<br/>reference-browser-runtime.md"]
     V["参考（勉強用）<br/>reference-video-encoding.md"]
     A1["ADR-0001<br/>配信コントローラー"]
-    DD["設計判断の整理 v0.3<br/>overlive-design-decisions.md"]
+    DD["設計判断の整理 v0.4<br/>overlive-design-decisions.md"]
     OI["検討事項<br/>overlive-open-items.md"]
     C -->|"方針を更新<br/>（OBSをやめ、一から実装）"| D
     D -->|"操作口を詳しく"| P
@@ -61,6 +61,7 @@ flowchart LR
 | リアルタイムの入力とアバター（段階的に進める計画、動きの計画） | 検討事項 [§10](./overlive-open-items.md#10-リアルタイムの入力とアバター段階的に進める) |
 | 方針の変更点（構想草案から何が変わったか） | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
 | 既存製品（OBS・CasparCGなど）との違い | 設計草案 [§2](./overlive-design-draft.md#2-既存製品との位置関係) |
+| 何の課題を解く製品か | 設計判断の整理 [§1.1](./overlive-design-decisions.md#11-解決する課題決定) |
 | 誰のための製品か・差別化 | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定)〜[§3](./overlive-design-decisions.md#3-差別化提案)（機能の候補一覧は設計草案 [§3](./overlive-design-draft.md#3-差別化の候補)） |
 | 既存製品から踏襲するもの・変えるもの・足すもの | 設計判断の整理 [§4](./overlive-design-decisions.md#4-踏襲する変える足す層ごと) |
 | 想定ユーザーから来る設計の見直し | 設計判断の整理 [§5](./overlive-design-decisions.md#5-想定ユーザーから来る設計の見直し提案) |
@@ -68,6 +69,7 @@ flowchart LR
 | 「3秒かけて移動」の仕組み | 設計草案 [§5](./overlive-design-draft.md#5-1フレームの流れ)、[§5.2](./overlive-design-draft.md#52-tween3秒かけて移動の中身) |
 | コマンドの書き方 | 設計草案 [§6](./overlive-design-draft.md#6-コマンドの形案)、構想草案 [§7](./overlive-draft.md#7-演出の自由度をコマンドで表すコマンド言語の構想) |
 | 外から操作する方法（API） | 操作プロトコル草案 [§0](./overlive-protocol-draft.md#0-決定事項と前提)、[§7](./overlive-protocol-draft.md#7-エンドポイント案) |
+| スマホやWebからの操作（Webの最小の操作画面） | 操作プロトコル草案 [§9.1](./overlive-protocol-draft.md#91-web-の操作画面に向けてphase-2-の最初)、設計判断の整理 [§5](./overlive-design-decisions.md#5-想定ユーザーから来る設計の見直し提案) の R7 |
 | 入口をHTTPにした理由 | 操作プロトコル草案 [§2](./overlive-protocol-draft.md#2-背景-既存製品のプロトコル) |
 | 状態の持ち方（接続・複数端末・取り合い） | 操作プロトコル草案 [§3](./overlive-protocol-draft.md#3-amcpは接続に状態を持たせている)〜[§6](./overlive-protocol-draft.md#6-1ユーザー複数クライアント複数端末) |
 | 無人運用（コンテナ、監視、VPN） | 設計草案 [§8](./overlive-design-draft.md#8-gpuなしの軽い無人運用候補4) |
@@ -81,11 +83,12 @@ flowchart LR
 
 ## 4. 決定事項の早見表
 
-全判断の一覧（DD-01〜DD-22）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
+全判断の一覧（DD-01〜DD-23）は設計判断の整理 [§6](./overlive-design-decisions.md#6-設計判断の一覧) にある。ここには主なものだけを載せる。
 
 | 項目 | 内容 | 状態 | 出典 |
 |---|---|---|---|
 | 想定ユーザー | 無人の24時間配信を運営する個人配信者 | **決定** | 設計判断の整理 [§1](./overlive-design-decisions.md#1-想定ユーザー決定) |
+| 解決する課題 | 配信に演出を入れるには、配信しているPCの前にいなければならない。この場所と時間の縛りをなくす | **決定** | 設計判断の整理 [§1.1](./overlive-design-decisions.md#11-解決する課題決定) |
 | 差別化の軸 | 自由に組み立てた演出を、24時間、いつでも・どこからでも出せる。ランダムは条件の1つ | **決定** | 設計判断の整理 [§3](./overlive-design-decisions.md#3-差別化提案) |
 | 映像の送り方 | 背景を2秒ごとの区間に分けて事前にエンコードし、区切りごとに「素通し」と「エンコード」を切り替える | 採用（検証前）。速さは検証予定 | ADR-0001 [§2](./adr/0001-segment-passthrough-controller.md#2-決定) |
 | OBS | 使わず、描画エンジンを一から実装する | 方針 | 設計草案 [§0](./overlive-design-draft.md#0-この文書の位置づけ) |
@@ -93,6 +96,7 @@ flowchart LR
 | 演出の送り方 | 毎フレームの位置ではなく「意図」を1回送り、補間はエンジンが行う | 方針 | 設計草案 [§5](./overlive-design-draft.md#5-1フレームの流れ) |
 | 入口 | HTTP＋JSON | **決定**（D1） | 操作プロトコル草案 [§0](./overlive-protocol-draft.md#0-決定事項と前提) |
 | 人の入口 | CLI。CLIも中ではHTTP APIを呼ぶ | **決定**（D2） | 同上 |
+| Webの操作画面 | Phase 1 では用意しない。Phase 2 の最初に、最小の操作画面（演出を出す、状態を見る）を足す。演出を作る機能は入れない | **決定**（D3。2026-12-20 に見直し） | 操作プロトコル草案 [§9.1](./overlive-protocol-draft.md#91-web-の操作画面に向けてphase-2-の最初) |
 | 公開範囲 | インターネットに公開しない。VPN経由、トークン認証 | **決定**（D4） | 同上 |
 | 接続ごとの状態 | 持たない。状態はサーバー上のリソースに置く | 案（D5） | 同上 |
 | 状態の通知 | SSE。WebSocketはリアルタイムの手動操作に限って追加 | 案（D6・D7） | 同上 |
@@ -138,10 +142,11 @@ flowchart LR
 - [付録A: 調査メモ（2026-12-18）](./overlive-design-draft.md#付録a-調査メモ2026-12-18)
 - [付録B: 用語](./overlive-design-draft.md#付録b-用語)
 
-### 5.2 [設計判断の整理 v0.3（overlive-design-decisions.md）](./overlive-design-decisions.md)
+### 5.2 [設計判断の整理 v0.4（overlive-design-decisions.md）](./overlive-design-decisions.md)
 
 - [0. この文書の位置づけ](./overlive-design-decisions.md#0-この文書の位置づけ)
 - [1. 想定ユーザー（決定）](./overlive-design-decisions.md#1-想定ユーザー決定)
+  - [1.1 解決する課題（決定）](./overlive-design-decisions.md#11-解決する課題決定)
 - [2. 個人配信者が今使っている手段](./overlive-design-decisions.md#2-個人配信者が今使っている手段)
 - [3. 差別化（提案）](./overlive-design-decisions.md#3-差別化提案)
   - [3.1 ひとことで](./overlive-design-decisions.md#31-ひとことで)
@@ -159,7 +164,7 @@ flowchart LR
 - [7. 未決事項](./overlive-design-decisions.md#7-未決事項)
 - [付録: 参照（2026-12-18 確認）](./overlive-design-decisions.md#付録-参照2026-12-18-確認)
 
-### 5.3 [操作プロトコル草案 v0.2（overlive-protocol-draft.md）](./overlive-protocol-draft.md)
+### 5.3 [操作プロトコル草案 v0.3（overlive-protocol-draft.md）](./overlive-protocol-draft.md)
 
 - [0. 決定事項と前提](./overlive-protocol-draft.md#0-決定事項と前提)
 - [1. 入口の全体像](./overlive-protocol-draft.md#1-入口の全体像)
@@ -189,6 +194,7 @@ flowchart LR
   - [7.3 イベントの例（SSE）](./overlive-protocol-draft.md#73-イベントの例sse)
 - [8. 安全](./overlive-protocol-draft.md#8-安全)
 - [9. MVPの範囲](./overlive-protocol-draft.md#9-mvpの範囲)
+  - [9.1 Web の操作画面に向けて（Phase 2 の最初）](./overlive-protocol-draft.md#91-web-の操作画面に向けてphase-2-の最初)
 - [10. 未決事項](./overlive-protocol-draft.md#10-未決事項)
 - [付録: 参照](./overlive-protocol-draft.md#付録-参照)
 
@@ -295,7 +301,7 @@ ADR の一覧は [adr/README.md](./adr/README.md)。
 - [6. 操作の入口（プロトコル）](./overlive-open-items.md#6-操作の入口プロトコル)
 - [7. 実装の進め方](./overlive-open-items.md#7-実装の進め方)
 - [8. 想定ユーザーと製品](./overlive-open-items.md#8-想定ユーザーと製品)
-  - [8.1 見直しの提案（採否が未定）](./overlive-open-items.md#81-見直しの提案採否が未定)
+  - [8.1 見直しの提案（R1〜R8 の採否）](./overlive-open-items.md#81-見直しの提案r1r8-の採否)
   - [8.2 その他](./overlive-open-items.md#82-その他)
 - [9. 文書の整理](./overlive-open-items.md#9-文書の整理)
 - [10. リアルタイムの入力とアバター（段階的に進める）](./overlive-open-items.md#10-リアルタイムの入力とアバター段階的に進める)
